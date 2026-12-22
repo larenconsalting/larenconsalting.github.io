@@ -8,6 +8,19 @@
 
     <meta name="description" content="Консалтинг для власників салонів краси: відкриття, розвиток, маркетинг та управління.">
 
+    <link rel="canonical" href="https://larenconsalting.github.io/">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="uk_UA">
+    <meta property="og:url" content="https://larenconsalting.github.io/">
+    <meta property="og:title" content="Людмила Ландер — консалтинг для салонів краси">
+    <meta property="og:description" content="Консалтинг для власників салонів краси: відкриття, розвиток, маркетинг та управління.">
+    <meta property="og:image" content="https://larenconsalting.github.io/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+
     <style>
         * {
             box-sizing: border-box;
@@ -44,6 +57,10 @@
             display: flex;
             align-items: center;
             border-bottom: 1px solid #292929;
+        }
+
+        .hero > .container {
+            width: 100%;
         }
 
         .hero-content {
@@ -242,6 +259,80 @@
             font-size: 28px;
             color: #c8b89a;
             margin-bottom: 35px;
+        }
+
+        .contact-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .lead-form {
+            max-width: 520px;
+            margin: 0 auto 60px;
+            text-align: left;
+        }
+
+        .lead-form label {
+            display: block;
+            color: #bdbdbd;
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+
+        .lead-form input,
+        .lead-form textarea {
+            display: block;
+            width: 100%;
+            margin-top: 8px;
+            padding: 14px 16px;
+            background: #1a1a1a;
+            border: 1px solid #6b6b6b;
+            border-radius: 0;
+            color: #f2f2f2;
+            font: inherit;
+            font-size: 16px;
+        }
+
+        .lead-form textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .lead-form .trap {
+            display: none;
+        }
+
+        .lead-form button {
+            width: 100%;
+            background: #c8b89a;
+            color: #111111;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .lead-form button:hover {
+            background: #d8cab0;
+        }
+
+        .lead-form button:disabled {
+            opacity: 0.6;
+            cursor: default;
+        }
+
+        .contact .form-status {
+            margin: 15px 0 0;
+            font-size: 16px;
+            color: #f2f2f2;
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible,
+        textarea:focus-visible {
+            outline: 2px solid #c8b89a;
+            outline-offset: 3px;
         }
 
         /* FOOTER */
@@ -607,25 +698,41 @@
                 </h2>
 
                 <p>
-                    Зв'яжіться зі мною напряму,
+                    Залиште заявку або зв'яжіться зі мною напряму,
                     щоб обговорити вашу ситуацію.
                 </p>
 
-                <a
-                    href="tel:+380631277923"
-                    class="phone"
-                >
+                <form class="lead-form" id="lead-form">
+                    <label>
+                        Ваше ім'я
+                        <input type="text" name="name" autocomplete="name" maxlength="100" required>
+                    </label>
+
+                    <label>
+                        Телефон
+                        <input type="tel" name="phone" autocomplete="tel" maxlength="30" required>
+                    </label>
+
+                    <label>
+                        Коротко про ваш салон (за бажанням)
+                        <textarea name="message" maxlength="2000"></textarea>
+                    </label>
+
+                    <input class="trap" type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true">
+
+                    <button type="submit" class="button">Надіслати заявку</button>
+
+                    <p class="form-status" id="form-status" role="status"></p>
+                </form>
+
+                <a href="tel:+380631277923" class="phone">
                     +38 (063) 127-79-23
                 </a>
 
-                <br>
-
-                <a
-                    href="tel:+380631277923"
-                    class="button"
-                >
-                    Зателефонувати
-                </a>
+                <div class="contact-links">
+                    <a href="tel:+380631277923" class="button">Зателефонувати</a>
+                    <a href="https://t.me/LiudLan" class="button" target="_blank" rel="noopener">Telegram</a>
+                </div>
 
             </div>
 
@@ -655,6 +762,44 @@
         </div>
 
     </footer>
+
+    <script>
+        // Ключ Web3Forms: заявки приходять на пошту, до якої прив'язаний ключ
+        const WEB3FORMS_KEY = '9ee9de20-d575-41c5-9bab-1877285d5e0b';
+
+        const form = document.getElementById('lead-form');
+        const status = document.getElementById('form-status');
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const button = form.querySelector('button');
+            const data = new FormData(form);
+            data.append('access_key', WEB3FORMS_KEY);
+            data.append('subject', 'Заявка з сайту Laren Consalting');
+
+            button.disabled = true;
+            status.textContent = 'Надсилаємо…';
+
+            try {
+                if (!WEB3FORMS_KEY) throw new Error('WEB3FORMS_KEY is empty');
+                const response = await fetch('https://api.web3forms.com/submit', {
+                    method: 'POST',
+                    headers: { Accept: 'application/json' },
+                    body: data
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) throw new Error(result.message);
+                form.reset();
+                status.textContent = 'Дякую! Заявку отримано, я вам зателефоную.';
+            } catch (error) {
+                console.error(error);
+                status.textContent = 'Не вдалося надіслати. Будь ласка, зателефонуйте: +38 (063) 127-79-23.';
+            } finally {
+                button.disabled = false;
+            }
+        });
+    </script>
 
 </body>
 </html>
